@@ -1,4 +1,4 @@
-import {knownMove,moveProperties,recognizedCustomAbility,setupSpecialEffects,additionalDamageEffects,afterDamageEffects} from './santara-damage-rules.js?v=custom-20261114-4';
+import {knownMove,moveProperties,recognizedCustomAbility,setupSpecialEffects,additionalDamageEffects,afterDamageEffects} from './santara-damage-rules.js?v=z-mega-effects-20261129-1';
 import {convertedMaxMove,canGigantamax} from './santara-max-moves.js';
 import {spToEvs} from './pokemon-stat-points.js';
 // Santara V6 damage adapter. Read-only: never modifies a saved Pokemon.
@@ -65,7 +65,7 @@ export function makePokemon(calc,gen,source,settings={},customAbilities=[]) {
   if(!baseStats)throw Error('Missing stats for '+name+'. Select a known species or registered custom Pokémon.');
   const types=validatedTypes(form.types?.length?form.types:official?.types);
   const ability=String(settings.ability ?? form.ability ?? official?.abilities?.[0] ?? '').trim();
-  const isCustom=isCustomAbility(ability,customAbilities);
+  const isCustom=isCustomAbility(ability,customAbilities)||recognizedCustomAbility(ability);
   const warnings=[];
   // The calculator recognizes official abilities. Custom effects are handled below.
   let engineAbility=ability;
