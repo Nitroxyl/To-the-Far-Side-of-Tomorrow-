@@ -1,4 +1,4 @@
-import {knownMove,moveProperties,recognizedCustomAbility,setupSpecialEffects,additionalDamageEffects,afterDamageEffects} from './santara-damage-rules.js?v=z-mega-effects-20261129-1';
+import {knownMove,moveProperties,recognizedCustomAbility,setupSpecialEffects,additionalDamageEffects,afterDamageEffects} from './santara-damage-rules.js?v=z-mega-effects-20261129-2';
 import {convertedMaxMove,canGigantamax} from './santara-max-moves.js';
 import {spToEvs} from './pokemon-stat-points.js';
 // Santara V6 damage adapter. Read-only: never modifies a saved Pokemon.
