@@ -143,7 +143,21 @@ export function setupSpecialEffects({attacker,defender,move,weather='Auto',expos
   defender.pokemon.boosts.def=0;
   notes.push('Calamity Slash: positive Defense stages ignored for this hit.');
  }
- if(n==='machbreak')notes.push('Machbreak: Steel resistance is treated as neutral; Fairy immunity remains.');
+ if(n==='machbreak'){
+  // Remove only Steel's Dragon resistance for this damage roll, BEFORE
+  // integer damage rounding. The other defensive type still applies,
+  // including Fairy's immunity. This also handles Tera Steel correctly.
+  if(defender.pokemon.teraType==='Steel'){
+   defender.pokemon.teraType='Normal';
+   notes.push('Machbreak: defensive Tera Steel resistance ignored.');
+  }else if(!defender.pokemon.teraType&&defender.pokemon.types.includes('Steel')){
+   const retained=defender.pokemon.types.filter(t=>t!=='Steel');
+   defender.pokemon.types=retained.length?retained:['Normal'];
+   defender.pokemon.species.types=[...defender.pokemon.types];
+   notes.push('Machbreak: Steel resistance ignored; other type effectiveness retained.');
+  }
+  notes.push('Machbreak: Fairy immunity remains intact.');
+ }
  if(n==='glitchpulse')manual.push('Glitch Pulse is provisional: its Exposed target modifier is only active when the Exposed toggle is on.');
  if(n==='nihillight')warnings.push('Nihil Light is a provisional move. Its immunity/protection bypass and recharge are custom rulings that require GM approval.');
  if(n==='roaroftime')manual.push('Santara Roar of Time: Trick Room starts after this turn concludes; recharge/turn order are handled by the GM.');
@@ -181,13 +195,7 @@ export function additionalDamageEffects({attacker,defender,move,activeWeather='C
  }
  if(a==='systemoverride'&&exposed&&['Normal','Electric'].includes(move.type)){extra*=1.2;}
  if(n==='glitchpulse'&&exposed){extra*=1.2;notes.push('Glitch Pulse: Exposed target +20% damage (provisional).');}
- // Only ignore Steel's Dragon resistance if Steel is an effective defensive
- // type this turn. Tera can replace a Pokémon's original Steel typing.
- const effectiveDefendingTypes=defender.pokemon.teraType?
-  [defender.pokemon.teraType]:defender.pokemon.types;
- if(n==='machbreak'&&match>0&&effectiveDefendingTypes.includes('Steel')){
-  extra*=2;notes.push('Machbreak: removes Steel Dragon resistance.');
- }
+ // Machbreak's Steel resistance bypass is applied before calculation.
  if(a==='skybreaker'&&move.type==='Ground'&&!(attacker.pokemon.teraType?attacker.pokemon.teraType==='Ground':attacker.types.includes('Ground'))){
   extra*=1.5;notes.push('Skybreaker: Ground STAB added.');
  }
