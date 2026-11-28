@@ -181,7 +181,13 @@ export function additionalDamageEffects({attacker,defender,move,activeWeather='C
  }
  if(a==='systemoverride'&&exposed&&['Normal','Electric'].includes(move.type)){extra*=1.2;}
  if(n==='glitchpulse'&&exposed){extra*=1.2;notes.push('Glitch Pulse: Exposed target +20% damage (provisional).');}
- if(n==='machbreak'&&match>0&&defender.types.includes('Steel')){extra*=2;notes.push('Machbreak: removes Steel Dragon resistance.');}
+ // Only ignore Steel's Dragon resistance if Steel is an effective defensive
+ // type this turn. Tera can replace a Pokémon's original Steel typing.
+ const effectiveDefendingTypes=defender.pokemon.teraType?
+  [defender.pokemon.teraType]:defender.pokemon.types;
+ if(n==='machbreak'&&match>0&&effectiveDefendingTypes.includes('Steel')){
+  extra*=2;notes.push('Machbreak: removes Steel Dragon resistance.');
+ }
  if(a==='skybreaker'&&move.type==='Ground'&&!(attacker.pokemon.teraType?attacker.pokemon.teraType==='Ground':attacker.types.includes('Ground'))){
   extra*=1.5;notes.push('Skybreaker: Ground STAB added.');
  }
