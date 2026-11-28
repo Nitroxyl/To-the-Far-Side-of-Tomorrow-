@@ -3,6 +3,18 @@
 // This file is loaded by both sites; it contains no secret species names or story lore.
 export const NORMALIZED = value => String(value ?? '').toLowerCase().replace(/[^a-z0-9]/g, '');
 const key = NORMALIZED;
+// In addition to native move flags, keep standard slicing attacks recognized
+// on older @smogon/calc builds whose Move.flags omit the slicing flag.
+const SLICING_MOVE_NAMES=new Set([
+ 'calamityslash','razortempest','nightslash','shadowclaw','psychocut',
+ 'slash','crosspoison','furycutter','xscissor','leafblade','razorshell',
+ 'aquacutter','aircutter','aerialace','sacredsword','kowtowcleave',
+ 'bitterblade','ceaselessedge','solarblade'
+]);
+export function isSlicingAttack(move){
+ return Boolean(move?.flags?.slicing || SLICING_MOVE_NAMES.has(key(move?.name)));
+}
+
 export const DAMAGE_RULE_ABILITIES = Object.freeze([
  'apexpredator','kingdomsend','perfectedninjutsu','bastionfurnace','tempestcrown',
  'aurorachorus','moltenedge','systemoverride','siegebattery','rootaccess',
@@ -149,7 +161,7 @@ export function additionalDamageEffects({attacker,defender,move,activeWeather='C
   if(move.type==='Fire'&&match>0&&match<1){extra/=match;notes.push("Kingdom's End: Fire resistance is neutralized (immunity remains).");}
  }
  if(activeWeather==='Royal Tempest'&&move.type==='Electric'){extra*=1.3;notes.push('Royal Tempest: Electric damage +30%.');}
- if(a==='foretoldruin'&&move.flags?.slicing){
+ if(a==='foretoldruin'&&isSlicingAttack(move)){
   extra*=1.5;notes.push('Foretold Ruin: slicing damage increased by 50%.');
  }
  if(d==='auraguard'&&move.flags?.contact){
